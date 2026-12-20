@@ -4,7 +4,7 @@
 
   <p>
     <b>Zero-dependency static URL-to-HTML embed parser for Markdown engines and browsers.</b><br/>
-    Converts media and social URLs into clean, privacy-friendly embed markup with zero network calls.
+    Converts media, design, code, and social URLs into clean, privacy-hardened embed markup with zero network requests.
   </p>
 
   <p>
@@ -23,34 +23,96 @@
 
 </div>
 
-## Install
+## Why embed-lite
+
+Traditional oEmbed resolvers make slow, rate-limited network calls at build or render time. `embed-lite` parses URLs statically in microseconds using strict host boundary matching and allowlisted identifier extraction, making it safe for static site generators, documentation compilers, CMS editors, and client-side apps.
+
+* **Zero network requests:** Resolves embed URLs synchronously with no external API keys, rate limits, or build-time latency.
+* **Security-first parsing:** Strictly allows `http:` and `https:` protocols, enforces exact domain boundaries to prevent host spoofing, escapes all attribute values, and applies sandbox attributes where required.
+* **Privacy & Core Web Vitals defaults:** Emits `loading="lazy"`, `referrerpolicy="strict-origin-when-cross-origin"`, and optional `privacyMode` (`youtube-nocookie.com`, Vimeo `dnt=1`, X `data-dnt="true"`).
+* **Universal & extensible:** Ships ESM, TypeScript declarations, and minified browser CDN bundles with zero runtime dependencies, plus custom provider support via `createEmbedder()`.
+
+## Installation
 
 ```bash
 npm install embed-lite
 ```
 
+Or load directly in the browser via CDN:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/embed-lite/dist/embed-lite.global.min.js"></script>
+<script>
+  const res = embedLite.embed('https://www.youtube.com/watch?v=dQw4w9WgXcQ', {
+    privacyMode: true,
+    className: 'media-embed'
+  });
+  if (res) {
+    document.getElementById('slot').innerHTML = res.html;
+  }
+</script>
+```
+
 ## Quick Start
 
 ```ts
-import { embed } from 'embed-lite';
+import { embed, canEmbed, listProviders } from 'embed-lite';
 
-const result = embed('https://youtube.com/watch?v=dQw4w9WgXcQ', {
-  className: 'media-embed'
-});
+const url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
-if (result) {
-  console.log(result.html);
+if (canEmbed(url)) {
+  const result = embed(url, {
+    className: 'media-embed',
+    privacyMode: true,
+    params: { start: 30 }
+  });
+
+  if (result) {
+    console.log(result.provider); // "YouTube"
+    console.log(result.html);     // <iframe class="media-embed" src="https://www.youtube-nocookie.com/embed/..." ...>
+  }
 }
+
+console.log(listProviders()); // 22 built-in providers
 ```
 
-## Capabilities
+### Custom Providers
 
-* **Zero network requests:** Resolves embed URLs statically without slow third-party `oEmbed` API lookups.
-* **Privacy-friendly defaults:** Uses cookie-free embed domains where supported and emits clean HTML strings.
-* **Universal runtime:** Works in Node.js, static site generators, and directly in browsers via ESM or CDN bundles.
-* **Zero dependencies:** Written in TypeScript with a minimal footprint for build pipelines and client apps.
+Extend `embed-lite` with internal or domain-specific embed handlers using the same built-in security helpers (`isHost`, `escapeAttr`, `IFRAME_PRIVACY_ATTRS`):
+
+```ts
+import { createEmbedder, isHost, escapeAttr, IFRAME_PRIVACY_ATTRS } from 'embed-lite';
+
+const custom = createEmbedder([
+  {
+    name: 'Acme Video',
+    match: (url) => isHost(url, 'video.acme.example'),
+    generate: (url, opts) => {
+      const id = url.pathname.replace(/^\/+/, '');
+      if (!/^[a-z0-9_-]+$/i.test(id)) return null;
+      const cls = opts?.className ? ` class="${escapeAttr(opts.className)}"` : '';
+      return `<iframe${cls} src="https://video.acme.example/embed/${id}" ${IFRAME_PRIVACY_ATTRS}></iframe>`;
+    }
+  }
+]);
+
+const result = custom.embed('https://video.acme.example/launch-demo');
+```
+
+## Built-in Services (22)
+
+| Category | Supported Services |
+| :--- | :--- |
+| **Video** | YouTube (including Shorts & `youtu.be`), Vimeo, Loom, Wistia, Dailymotion, Bilibili, Streamable, TikTok, Giphy |
+| **Audio** | Spotify, Apple Music, SoundCloud |
+| **Developer & Design** | GitHub Gist, CodePen, Figma, Google Drive, Google Maps |
+| **Social** | X / Twitter, Instagram, Facebook, LinkedIn, Reddit |
 
 **[Read the full embed-lite documentation →](https://docs.docmd.io/embed-lite/)**
+
+## Sponsoring & Official Integrations
+
+`embed-lite` powers static embeds across [docmd](https://github.com/docmd-io/docmd) documentation sites and standalone web apps. If your platform offers an embeddable player, widget, or interactive viewer and you would like first-class built-in support and maintenance in `embed-lite`, consider [sponsoring docmd-io](https://github.com/sponsors/docmd-io) or opening an integration request.
 
 ## Ecosystem
 

@@ -1,16 +1,28 @@
 {
   "name": "embed-lite",
-  "version": "0.1.7",
-  "description": "Zero-dependency, static URL-to-HTML embed parser for markdown and browsers.",
+  "version": "0.2.0",
+  "description": "Zero-dependency, static URL-to-HTML embed parser for Markdown engines and browsers.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
   "scripts": {
     "prep": "rm -rf dist node_modules package-lock.json && npm install && npm run build",
-    "build": "tsc && npm run build:cdn && npm run build:cdn:min && cp -r public/* dist/",
+    "build": "rm -rf dist && tsc && npm run build:cdn && npm run build:cdn:min",
     "build:cdn": "esbuild src/index.ts --bundle --global-name=embedLite --outfile=dist/embed-lite.global.js",
     "build:cdn:min": "esbuild src/index.ts --bundle --global-name=embedLite --outfile=dist/embed-lite.global.min.js --minify",
     "test": "npm run build >/dev/null && node --test"

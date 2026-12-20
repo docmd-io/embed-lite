@@ -2,7 +2,15 @@
 // Uses Node's built-in test runner (zero dependencies). Run: npm test
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { embed } from '../dist/index.js';
+import {
+  embed,
+  canEmbed,
+  listProviders,
+  createEmbedder,
+  isHost,
+  escapeAttr,
+  IFRAME_PRIVACY_ATTRS,
+} from '../dist/index.js';
 
 // The one invariant that matters for XSS in quoted attributes: the captured
 // value must contain no raw, unescaped ". Only a raw " can close the attribute
@@ -220,5 +228,62 @@ describe('security & privacy hardening', () => {
     const gist = embed('https://gist.github.com/user/abc123');
     assert.ok(gist);
     assert.match(gist.html, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  });
+});
+
+describe('0.2.0 introspection & custom provider API', () => {
+  it('returns the matched provider display name on EmbedResult', () => {
+    const yt = embed('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    assert.ok(yt);
+    assert.equal(yt.provider, 'YouTube');
+
+    const figma = embed('https://www.figma.com/file/abc123/Design');
+    assert.ok(figma);
+    assert.equal(figma.provider, 'Figma');
+  });
+
+  it('exposes canEmbed() and listProviders()', () => {
+    assert.equal(canEmbed('https://youtu.be/dQw4w9WgXcQ'), true);
+    assert.equal(canEmbed('https://example.com/page'), false);
+    assert.equal(canEmbed('javascript:alert(1)'), false);
+
+    const names = listProviders();
+    assert.equal(names.length, 22);
+    assert.ok(names.includes('YouTube'));
+    assert.ok(names.includes('Figma'));
+    assert.ok(names.includes('Spotify'));
+  });
+
+  it('supports custom providers via createEmbedder() and per-call options.providers', () => {
+    const customProvider = {
+      name: 'Acme Video',
+      match: (url) => isHost(url, 'video.acme.example'),
+      generate: (url, opts) => {
+        const id = url.pathname.replace(/^\/+/, '');
+        if (!/^[a-z0-9_-]+$/i.test(id)) return null;
+        const cls = opts?.className ? ` class="${escapeAttr(opts.className)}"` : '';
+        return `<iframe${cls} src="https://video.acme.example/embed/${id}" ${IFRAME_PRIVACY_ATTRS}></iframe>`;
+      },
+    };
+
+    const custom = createEmbedder([customProvider]);
+    assert.equal(custom.canEmbed('https://video.acme.example/demo-42'), true);
+    assert.equal(custom.listProviders()[0], 'Acme Video');
+
+    const res = custom.embed('https://video.acme.example/demo-42', { className: 'acme-box' });
+    assert.ok(res);
+    assert.equal(res.provider, 'Acme Video');
+    assert.match(res.html, /class="acme-box"/);
+    assert.match(res.html, /src="https:\/\/video\.acme\.example\/embed\/demo-42"/);
+
+    // Built-in providers remain available in the custom embedder
+    const yt = custom.embed('https://youtu.be/dQw4w9WgXcQ');
+    assert.ok(yt);
+    assert.equal(yt.provider, 'YouTube');
+
+    // Per-call override via options.providers
+    const perCall = embed('https://video.acme.example/demo-42', { providers: [customProvider] });
+    assert.ok(perCall);
+    assert.equal(perCall.provider, 'Acme Video');
   });
 });
