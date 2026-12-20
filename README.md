@@ -10,15 +10,15 @@
   <p>
     <a href="https://www.npmjs.com/package/embed-lite"><img src="https://img.shields.io/npm/v/embed-lite.svg?style=flat-square&color=CB3837" alt="npm version"></a>
     <a href="https://www.npmjs.com/package/embed-lite?activeTab=versions"><img src="https://img.shields.io/npm/dm/embed-lite.svg?style=flat-square&color=38bd24" alt="monthly downloads"></a>
-    <a href="https://github.com/mgks/embed-lite"><img src="https://img.shields.io/github/stars/mgks/embed-lite?style=flat-square&logo=github" alt="GitHub stars"></a>
-    <a href="https://github.com/mgks/embed-lite/blob/main/LICENSE"><img src="https://img.shields.io/github/license/mgks/embed-lite.svg?style=flat-square&color=A31F34" alt="MIT licence"></a>
+    <a href="https://github.com/docmd-io/embed-lite"><img src="https://img.shields.io/github/stars/docmd-io/embed-lite?style=flat-square&logo=github" alt="GitHub stars"></a>
+    <a href="https://github.com/docmd-io/embed-lite/blob/main/LICENSE"><img src="https://img.shields.io/github/license/docmd-io/embed-lite.svg?style=flat-square&color=A31F34" alt="MIT licence"></a>
   </p>
 
   <p><b>
     <a href="https://docs.docmd.io/embed-lite/">Documentation</a> &nbsp;•&nbsp;
     <a href="https://embed.mgks.dev">Web App</a> &nbsp;•&nbsp;
     <a href="https://www.npmjs.com/package/embed-lite">npm</a> &nbsp;•&nbsp;
-    <a href="https://github.com/mgks/embed-lite/issues">Issues</a>
+    <a href="https://github.com/docmd-io/embed-lite/issues">Issues</a>
   </b></p>
 
 </div>
@@ -58,4 +58,4 @@ if (result) {
 
 ## Licence
 
-MIT Licence. See [LICENSE](https://github.com/mgks/embed-lite/blob/main/LICENSE) for details.
+MIT Licence. See [LICENSE](https://github.com/docmd-io/embed-lite/blob/main/LICENSE) for details.

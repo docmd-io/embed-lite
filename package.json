@@ -47,10 +47,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mgks/embed-lite.git"
+    "url": "git+https://github.com/docmd-io/embed-lite.git"
   },
   "bugs": {
-    "url": "https://github.com/mgks/embed-lite/issues"
+    "url": "https://github.com/docmd-io/embed-lite/issues"
   },
   "homepage": "https://docs.docmd.io/embed-lite/",
   "funding": "https://github.com/sponsors/docmd-io",
